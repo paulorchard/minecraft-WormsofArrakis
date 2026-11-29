@@ -67,6 +67,18 @@ public final class HuntManager {
     public boolean ignored(UUID id) { return ignored.contains(id); }
     public Set<UUID> ignoredSet() { return new HashSet<>(ignored); }
 
+    /** The server has stopped: events, lists, ignore marks, tick-measured times and the aggro are forgotten, without any end hooks (a normal stop has ended them already). */
+    public void reset() {
+        events.clear();
+        byPlayer.clear();
+        ignored.clear();
+        shallowLoggedAt.clear();
+        lastStates = new HashMap<>();
+        nextId = 1;
+        tickNo = 0;
+        aggro.reset();
+    }
+
     // ---- the tick ----
 
     /** One tick of {@code dt} seconds. */

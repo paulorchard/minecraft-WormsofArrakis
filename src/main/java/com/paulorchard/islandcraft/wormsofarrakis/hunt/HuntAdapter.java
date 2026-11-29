@@ -68,7 +68,6 @@ public final class HuntAdapter implements HuntManager.Env, HuntManager.Listener 
     private List<String> sandKey = List.of();
     private int tickCounter;
     private final List<ParticleReq> particleReqs = new ArrayList<>();
-    private final Map<Long, Integer> tremorCount = new HashMap<>();
     private long lastParticlesMade;
 
     private HuntAdapter() {
@@ -142,7 +141,6 @@ public final class HuntAdapter implements HuntManager.Env, HuntManager.Listener 
         for (SizeTable.Size s : SizeTable.Size.values()) b.append(' ').append(s.label).append('=').append(fmt(maxStrikeArea(s)));
         WormsOfArrakis.LOGGER.info("[WormsOfArrakis] strike area: maximum (the group at the start of the freeze){}", b);
     }
-    private boolean stopping;
     private volatile FreezeHook freezeHook = FreezeHook.LOGGING;
     private final Map<UUID, FreezeRun> freezes = new HashMap<>();
     private final List<ServerPlayer> extra = new ArrayList<>();
@@ -379,9 +377,40 @@ public final class HuntAdapter implements HuntManager.Env, HuntManager.Listener 
     @SubscribeEvent
     public void onDeath(LivingDeathEvent e) { if (e.getEntity() instanceof ServerPlayer sp) mgr.died(sp.getUUID()); }
 
+    /**
+     * Forgets everything that belongs to the server that has stopped (prompt 21): this object lives as long as the Java process, and a client runs one server per world opened. Called only by
+     * {@link com.paulorchard.islandcraft.wormsofarrakis.ServerStateReset}. A new field of this class (or of what it owns) that holds state of one world is cleared HERE.
+     * Kept on purpose: the config, the registrations (aggro sources, effect multipliers, disc listeners, kill listeners, the freeze hook), the pure caches (camPeaks, the move plans, the sand
+     * block set) and the one-time log flags (configLogged, budgetLogged).
+     */
+    public void resetServerState() {
+        mgr.reset();
+        groups.reset();
+        strikes.reset();
+        hazard.reset();
+        areaPreview.reset();
+        cameraMovePreview.reset();
+        server = null;
+        online.clear();
+        surface.clear();
+        levelOf.clear();
+        freezes.clear();
+        extra.clear();
+        particleReqs.clear();
+        roarQueue.clear();
+        rumbles.clear();
+        attackRuns.clear();
+        attackSeq = 1;
+        previewSeq = -1;
+        attackRecentred = 0;
+        roarTick = 0;
+        tremorSeq = 0;
+        tickCounter = 0;
+        lastParticlesMade = 0;
+    }
+
     @SubscribeEvent
     public void onServerStopping(ServerStoppingEvent e) {
-        stopping = true;
         int n = mgr.stop(null);
         stopAllRumbles();
         WormsOfArrakis.LOGGER.info("[WormsOfArrakis] hunt: server stopping: {} event(s) stopped, every fake cell restored", n);
@@ -418,7 +447,7 @@ public final class HuntAdapter implements HuntManager.Env, HuntManager.Listener 
 
     @Override
     public void onEnd(HuntEvent e, HuntEvent.EndReason reason) {
-        groups.finish(e, reason, stopping);   // survivors released, the swallowed killed (or released) now that the show is over
+        groups.finish(e, reason, server != null && server.isRunning());   // survivors released, the swallowed killed (released when the server itself is stopping: it is no longer running then)
         strikes.onEnd(e, reason);
         int restored = stopRumbles(e.id);
         com.paulorchard.islandcraft.wormsofarrakis.camera.DeathCamManager.instance().onEventEnd(e.id);

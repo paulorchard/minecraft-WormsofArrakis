@@ -18,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
@@ -35,7 +34,6 @@ import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.level.ChunkEvent;
 import net.neoforged.neoforge.event.level.ChunkWatchEvent;
 import net.neoforged.neoforge.event.level.LevelEvent;
-import net.neoforged.neoforge.event.server.ServerStartingEvent;
 import net.neoforged.neoforge.event.server.ServerStoppingEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -53,7 +51,6 @@ public final class RumbleManager {
 
     static void init() { NeoForge.EVENT_BUS.register(instance()); }
 
-    private MinecraftServer server;
     private final Map<ResourceKey<Level>, LevelCore> cores = new LinkedHashMap<>();
     private final Map<UUID, ServerPlayer> players = new HashMap<>();
     private long tickNo;
@@ -255,9 +252,6 @@ public final class RumbleManager {
     // ---- the game's events ----
 
     @SubscribeEvent
-    public void onStarting(ServerStartingEvent e) { server = e.getServer(); }
-
-    @SubscribeEvent
     public void onTick(ServerTickEvent.Post e) {
         tickNo++;
         if (cores.isEmpty()) return;
@@ -323,6 +317,13 @@ public final class RumbleManager {
         cores.clear();
         players.clear();
         WormsOfArrakis.LOGGER.info("[WormsOfArrakis] rumble: server stopping: {} event(s) stopped, every fake cell restored", n);
+    }
+
+    /** The server has stopped: the cores (one per level of that server), the viewers and the tick count go. */
+    public void resetServerState() {
+        cores.clear();
+        players.clear();
+        tickNo = 0;
     }
 
     // ---- reading (commands) ----

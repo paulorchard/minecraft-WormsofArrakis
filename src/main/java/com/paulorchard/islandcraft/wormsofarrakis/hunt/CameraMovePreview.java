@@ -59,6 +59,8 @@ final class CameraMovePreview {
         return List.of("the " + type.label + " " + size.label + " plays at your feet (run " + HuntAdapter.fmt(plan.playTime()) + " s); stand still: the camera starts when you are inside the mouth; you are not frozen, not swallowed and not hurt");
     }
 
+    void reset() { runs.clear(); }
+
     void tick() {
         if (runs.isEmpty()) return;
         for (var it = runs.iterator(); it.hasNext(); ) {

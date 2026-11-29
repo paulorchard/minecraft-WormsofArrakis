@@ -112,6 +112,16 @@ public final class AggroEngine {
 
     public boolean hasPendingLogin(UUID id) { return pendingLogin.containsKey(id); }
 
+    /** The server has stopped: every score, position and pending log-in score is forgotten. The sources, effect multipliers and the effect probe stay (registrations). */
+    public void reset() {
+        beings.clear();
+        lastPos.clear();
+        lastDim.clear();
+        feeds.clear();
+        lastMultiplier.clear();
+        pendingLogin.clear();
+    }
+
     // ---- the movement rule ----
 
     /** The multiplier of the speed band: 0 below MinGainSpeed or sneaking or flying and so on; walking 1.0, sprinting 2.0, sprint-jumping (sprinting and airborne) 2.5. */

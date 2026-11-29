@@ -156,6 +156,15 @@ public final class FxClient {
         }
     }
 
+    /** The client has left a world: the players of its worms, the puffs and the tracker's log clock (game time of that world). */
+    static void resetWorldState() {
+        dropAll("left the world");
+        TRACKER.clear();
+        lastTrackerLog = 0;
+        trackerWorstUs = 0;
+        trackerPeak = 0;
+    }
+
     private static void dropAll(String why) {
         if (STATES.isEmpty()) return;
         for (State s : STATES.values()) s.player.cancel();

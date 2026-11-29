@@ -18,6 +18,7 @@ public class WormsOfArrakis {
         LOGGER.info("[WormsOfArrakis] {}", com.paulorchard.islandcraft.wormsofarrakis.fx.SizeFactor.logLine());
         container.registerConfig(ModConfig.Type.COMMON, com.paulorchard.islandcraft.wormsofarrakis.hunt.HuntConfigSpec.SPEC);
         com.paulorchard.islandcraft.wormsofarrakis.hunt.HuntAdapter.init();
+        ServerStateReset.init();
         LOGGER.info("[WormsOfArrakis] hunt: aggro, sand depth, roster, stalk and tremors loaded (prompt 13); config islandcraft_wormsofarrakis-common.toml; commands under /arrakis_worm_test hunt");
         com.paulorchard.islandcraft.wormsofarrakis.rumble.RumbleBlocks.init(modBus);
         TestSetup.init(modBus);

@@ -99,6 +99,14 @@ final class StrikeRunner {
 
     StrikeRunner(HuntAdapter a) { this.a = a; }
 
+    /** The server has stopped. The move plans are a pure cache and stay. */
+    void reset() {
+        scans.clear();
+        runs.clear();
+        forced.clear();
+        tickets.reset();
+    }
+
     // ---- the plan of a move (built once) ----
 
     Plan plan(StrikeType t, SizeTable.Size s) {

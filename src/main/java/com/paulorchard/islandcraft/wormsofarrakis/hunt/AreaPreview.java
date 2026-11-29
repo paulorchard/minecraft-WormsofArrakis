@@ -68,6 +68,8 @@ final class AreaPreview {
         return lines;
     }
 
+    void reset() { draws.clear(); }
+
     void tick() {
         if (draws.isEmpty()) return;
         for (var it = draws.iterator(); it.hasNext(); ) {

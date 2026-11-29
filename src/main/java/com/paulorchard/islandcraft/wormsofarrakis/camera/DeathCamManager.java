@@ -269,6 +269,15 @@ public final class DeathCamManager {
         for (Session s : new ArrayList<>(sessions.values())) restore(s, CameraLifecycle.EndPath.SERVER_STOP, "the server is stopping");
     }
 
+    /** The server has stopped (the views were given back while it was stopping): nothing of its players, levels or entities is kept. */
+    public void resetServerState() {
+        sessions.clear();
+        tick = 0;
+        started = 0;
+        restored = 0;
+        leakedEntities = 0;
+    }
+
     public String status() {
         return String.format(Locale.ROOT, "camera: %d running, %d started, %d restored, %d entities that could not be discarded", sessions.size(), started, restored, leakedEntities);
     }

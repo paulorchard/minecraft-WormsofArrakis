@@ -82,6 +82,15 @@ final class GroupRunner {
 
     int count() { return groups.size(); }
 
+    /** The server has stopped: the groups, the held and swallowed marks and the counters of the status go. The disc listeners stay (registrations). */
+    void reset() {
+        groups.clear();
+        memberOf.clear();
+        swallowed = 0;
+        killed = 0;
+        releasedAlive = 0;
+    }
+
     // ---- the start of the freeze ----
 
     /** Builds and holds the group of an event whose freeze starts now. The victim is always in. Returns it. */
@@ -290,14 +299,10 @@ final class GroupRunner {
     // ---- the ends ----
 
     /** The event ended: every member still in the group gets what the end owes them. */
-    void finish(HuntEvent e, HuntEvent.EndReason reason, boolean serverStopping) {
+    void finish(HuntEvent e, HuntEvent.EndReason reason, boolean serverRunning) {
         Group g = groups.remove(e.id);
         if (g == null) return;
-        SwallowRules.End why = serverStopping ? SwallowRules.End.SERVER_STOP : switch (reason) {
-            case DONE -> SwallowRules.End.STRIKE_END;
-            case FIZZLED -> SwallowRules.End.FIZZLED;
-            case STOPPED -> SwallowRules.End.STOPPED;
-        };
+        SwallowRules.End why = EndWhy.of(reason, serverRunning);
         int k = 0, r = 0;
         List<String> lines = new ArrayList<>();
         for (Member m : new ArrayList<>(g.members.values())) {

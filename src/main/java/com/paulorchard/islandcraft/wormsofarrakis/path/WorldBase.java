@@ -15,6 +15,12 @@ public final class WorldBase {
 
     private WorldBase() {}
 
+    /** Back to the sea level: a height set with the command belongs to the world it was set in. */
+    public static void reset() {
+        mode = "sea";
+        fixedY = BASE_Y;
+    }
+
     /**
      * World Y of the base level for a spawn.
      * @param seaLevel the level's sea level, or a negative number when no level is available

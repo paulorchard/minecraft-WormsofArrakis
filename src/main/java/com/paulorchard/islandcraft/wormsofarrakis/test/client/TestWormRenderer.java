@@ -121,6 +121,18 @@ public class TestWormRenderer extends GeoEntityRenderer<TestWormEntity, EntityRe
     private static final Map<Long, Double> COLUMN_CACHE = new HashMap<>();
     private static String LAST_MOVE_LOG = "";
 
+    /** The client has left a world: what is keyed by entity id or by a column of that world goes. The pure caches (REACH) stay. */
+    static void resetWorldState() {
+        MOVE_CACHE.clear();
+        BODY_BUILDS.clear();
+        MESH_LAST.clear();
+        HOLD_LOGGED.clear();
+        PHASE_LAST.clear();
+        COLUMN_CACHE.clear();
+        MOUTH_CACHE.clear();
+        CACHE.clear();
+    }
+
     /** The seed of the variety: the command's seed, or the entity id. */
     private static long seedFor(int entityId) {
         return TestFlags.seed >= 0 ? TestFlags.seed : entityId;

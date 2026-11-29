@@ -76,5 +76,8 @@ public final class ChunkTickets {
         WormsOfArrakis.LOGGER.info("[WormsOfArrakis] tick: event {} released {} chunk ticket(s)", eventId, n);
     }
 
+    /** The server has stopped: its levels are closed, so the held tickets are only forgotten (they are never saved). */
+    void reset() { held.clear(); }
+
     int holding() { return held.values().stream().mapToInt(h -> h.chunks().size()).sum(); }
 }

@@ -65,7 +65,7 @@ public final class HazardRunner {
     }
 
     private final Map<UUID, State> states = new HashMap<>();
-    private final HazardRules.Ledger ledger = new HazardRules.Ledger();
+    private HazardRules.Ledger ledger = new HazardRules.Ledger();
     private final Set<UUID> debug = new HashSet<>();
     private int debugTick;
 
@@ -255,6 +255,19 @@ public final class HazardRunner {
     void purge() { states.values().removeIf(s -> s.worm.isRemoved()); }
 
     public int tracked() { return states.size(); }
+
+    /** The server has stopped: the worms, the refused mobs, who has the debug drawing on and the counters go. The kill listeners and exemptions stay (registrations). */
+    void reset() {
+        states.clear();
+        ledger = new HazardRules.Ledger();
+        debug.clear();
+        debugTick = 0;
+        ticksRun = 0;
+        entitiesTested = 0;
+        kills = 0;
+        nanosTotal = 0;
+        entitiesPeak = 0;
+    }
 
     // ---- the debug drawing ----
 
