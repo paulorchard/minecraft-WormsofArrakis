@@ -1,0 +1,12 @@
+{
+  "required": true,
+  "package": "com.paulorchard.islandcraft.wormsofarrakis.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SoundEngineMixin",
+    "WeatherEffectRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

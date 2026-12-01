@@ -15,6 +15,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 @Mod(value = WormsOfArrakis.MOD_ID, dist = Dist.CLIENT)
 public final class WormsOfArrakisClient {
     public WormsOfArrakisClient(ModContainer container) {
+        container.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ClientConfig.SPEC);   // prompt 22
         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
         WormsOfArrakis.LOGGER.info("[WormsOfArrakis] config: the Mods menu config screen is registered (client side); SizeMode and every other setting are editable there");
     }

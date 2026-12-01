@@ -18,5 +18,6 @@ public final class ClientStateReset {
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         FxClient.resetWorldState();
         TestWormRenderer.resetWorldState();
+        com.paulorchard.islandcraft.wormsofarrakis.client.StrikeHearing.resetWorldState();
     }
 }
