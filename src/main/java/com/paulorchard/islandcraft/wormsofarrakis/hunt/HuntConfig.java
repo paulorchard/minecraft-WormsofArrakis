@@ -13,6 +13,8 @@ public final class HuntConfig {
     public double minGainSpeed = 2.0;
     public double aggroMultiplierWalk = 1.0, aggroMultiplierSprint = 2.0, aggroMultiplierSprintJump = 2.5;
     public double aggroMultiplierMax = 20;
+    /** Prompt 23: the aggro factor while the Holtzman shield effect (Equipment of Arrakis) is on the player. */
+    public double shieldAggroMultiplier = 3;
     public double stillDecayPerSecond = 1.0;
     public double offSandDecayMultiplier = 10;
     public double teleportSpeed = 30;
@@ -174,7 +176,7 @@ public final class HuntConfig {
         l.add("AggroThreshold=" + aggroThreshold);
         l.add("MinGainSpeed=" + minGainSpeed);
         l.add("AggroMultiplierWalk=" + aggroMultiplierWalk + " AggroMultiplierSprint=" + aggroMultiplierSprint + " AggroMultiplierSprintJump=" + aggroMultiplierSprintJump);
-        l.add("AggroMultiplierMax=" + aggroMultiplierMax);
+        l.add("AggroMultiplierMax=" + aggroMultiplierMax + " ShieldAggroMultiplier=" + shieldAggroMultiplier);
         l.add("StillDecayPerSecond=" + stillDecayPerSecond + " OffSandDecayMultiplier=" + offSandDecayMultiplier);
         l.add("TeleportSpeed=" + teleportSpeed);
         l.add("SandBlocks=" + sandBlocks + " SandTolerance=" + sandTolerance);

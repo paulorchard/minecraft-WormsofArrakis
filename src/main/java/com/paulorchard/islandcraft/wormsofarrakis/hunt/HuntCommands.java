@@ -61,6 +61,7 @@ public final class HuntCommands {
                 .then(Commands.literal("named").then(Commands.argument("name", StringArgumentType.word()).then(Commands.argument("x", DoubleArgumentType.doubleArg(-30000000, 30000000)).then(Commands.argument("y", DoubleArgumentType.doubleArg(-64, 4000)).then(Commands.argument("z", DoubleArgumentType.doubleArg(-30000000, 30000000))
                         .executes(ctx -> fakeNamed(ctx, StringArgumentType.getString(ctx, "name"), DoubleArgumentType.getDouble(ctx, "x"), DoubleArgumentType.getDouble(ctx, "y"), DoubleArgumentType.getDouble(ctx, "z"))))))))
                 .then(Commands.literal("trigger").executes(ctx -> trigger(ctx, fakeOrFail(), null, null, false)).then(sizeBranchFake()))
+                .then(Commands.literal("aggro").executes(ctx -> aggro(ctx, fakeOrFail())))
                 .then(Commands.literal("size").executes(ctx -> previewSizeOf(ctx, fakeOrFail(), null)).then(Commands.argument("players", IntegerArgumentType.integer(-1000, 100000)).executes(ctx -> previewSizeOf(ctx, fakeOrFail(), IntegerArgumentType.getInteger(ctx, "players")))))
                 .then(Commands.argument("x", DoubleArgumentType.doubleArg(-30000000, 30000000)).then(Commands.argument("y", DoubleArgumentType.doubleArg(-64, 4000)).then(Commands.argument("z", DoubleArgumentType.doubleArg(-30000000, 30000000))
                         .executes(ctx -> fake(ctx, DoubleArgumentType.getDouble(ctx, "x"), DoubleArgumentType.getDouble(ctx, "y"), DoubleArgumentType.getDouble(ctx, "z")))))));
@@ -138,7 +139,8 @@ public final class HuntCommands {
                 .then(Commands.literal("strike").then(Commands.argument("type", StringArgumentType.word()).suggests((c, b) -> SharedSuggestionProvider.suggest(STRIKES, b))
                         .executes(ctx -> trigger(ctx, who.get(ctx), StringArgumentType.getString(ctx, "size"), StringArgumentType.getString(ctx, "type"), false))
                         .then(Commands.literal("nokill").executes(ctx -> trigger(ctx, who.get(ctx), StringArgumentType.getString(ctx, "size"), StringArgumentType.getString(ctx, "type"), false, true)))
-                        .then(Commands.literal("force").executes(ctx -> trigger(ctx, who.get(ctx), StringArgumentType.getString(ctx, "size"), StringArgumentType.getString(ctx, "type"), true)))));
+                        .then(Commands.literal("force").executes(ctx -> trigger(ctx, who.get(ctx), StringArgumentType.getString(ctx, "size"), StringArgumentType.getString(ctx, "type"), true))
+                                .then(Commands.literal("nokill").executes(ctx -> trigger(ctx, who.get(ctx), StringArgumentType.getString(ctx, "size"), StringArgumentType.getString(ctx, "type"), true, true))))));
     }
 
     // ---- the commands ----
@@ -179,6 +181,7 @@ public final class HuntCommands {
         SizeTable.Size size = SizeTable.forDepth(d, a.config());
         String sz = size == null ? tr("aggro.noevent").getString() : tr("aggro.size", size.label, HuntAdapter.trim(size.width), HuntAdapter.trim(SizeTable.stalkSeconds(size, a.config()))).getString();
         say(ctx, tr("aggro.line", p.getGameProfile().name(), HuntAdapter.fmt(g.getAggro(p.getUUID())), HuntAdapter.fmt(g.lastMultiplier(p.getUUID())), feeds(g, p.getUUID()), d, sz));
+        say(ctx, Component.literal("  effect multiplier now: x" + HuntAdapter.fmt(g.effectFactor(p.getUUID())) + " (registered " + g.effectMultipliers().keySet().stream().map(id -> id + "=" + g.effectMultipliers().get(id) + (a.effectExists(id) ? " [effect exists]" : " [effect not installed: skipped]")).toList() + ", cap " + HuntAdapter.fmt(a.config().aggroMultiplierMax) + ")"));
         return 1;
     }
 
@@ -211,12 +214,13 @@ public final class HuntCommands {
                 anyway = tr("strike.forced_anyway", why).getString();
             }
         }
-        HuntManager.TriggerResult r = a.manager().forceTrigger(p.getUUID(), size, a);
+        HuntManager.TriggerResult r = a.manager().forceTrigger(p.getUUID(), size, a, nokill);
         switch (r) {
             case STARTED -> {
                 HuntEvent e = a.manager().eventOf(p.getUUID());
                 if (forcedType != null) { a.strikes().force(e.id, forcedType, force); say(ctx, tr("strike.forced", forcedType.label, anyway)); }
                 say(ctx, tr("trigger.started", name, e.size.label, HuntAdapter.trim(e.width), HuntAdapter.trim(e.stalkSeconds), e.members().size()));
+                if (nokill) { say(ctx, Component.literal("nokill: the strike will not kill; you are released alive at its end with your view back")); WormsOfArrakis.LOGGER.info("[WormsOfArrakis] hunt: event {} runs with nokill (the victim is released alive at the end of the strike)", e.id); }
                 return 1;
             }
             case SHALLOW -> { return fail(ctx, tr("trigger.shallow", name, a.depthNow(p))); }

@@ -23,6 +23,7 @@ public final class HuntConfigSpec {
     static final ModConfigSpec.DoubleValue MUL_SPRINT = d("AggroMultiplierSprint", 2.0, 0, 50, "Aggro per block sprinted.");
     static final ModConfigSpec.DoubleValue MUL_SPRINT_JUMP = d("AggroMultiplierSprintJump", 2.5, 0, 50, "Aggro per block sprint-jumped (sprinting and airborne).");
     static final ModConfigSpec.DoubleValue MUL_MAX = d("AggroMultiplierMax", 20, 1, 1000, "The most the effect multipliers can multiply the aggro gained.");
+    static final ModConfigSpec.DoubleValue SHIELD_MUL = d("ShieldAggroMultiplier", 3, 1, 20, "While a player has the Holtzman shield up (the effect islandcraft_equipmentofarrakis:shield_up of Equipment of Arrakis), the aggro they gain on sand by moving is multiplied by this (1 = no change). Combined with other effect multipliers by product, capped at AggroMultiplierMax. Ignored when Equipment of Arrakis is not installed.");
     static final ModConfigSpec.DoubleValue STILL_DECAY = d("StillDecayPerSecond", 1.0, 0, 1000, "Score lost per second by a player who gained nothing (not in an event).");
     static final ModConfigSpec.DoubleValue OFF_SAND_DECAY = d("OffSandDecayMultiplier", 10, 1, 1000, "Decay is this many times faster off sand.");
     static final ModConfigSpec.DoubleValue TELEPORT_SPEED = d("TeleportSpeed", 30, 1, 10000, "A move faster than this (blocks per second) is a teleport and is never aggro.");
@@ -259,6 +260,7 @@ public final class HuntConfigSpec {
             c.aggroMultiplierSprint = MUL_SPRINT.get();
             c.aggroMultiplierSprintJump = MUL_SPRINT_JUMP.get();
             c.aggroMultiplierMax = MUL_MAX.get();
+            c.shieldAggroMultiplier = SHIELD_MUL.get();
             c.stillDecayPerSecond = STILL_DECAY.get();
             c.offSandDecayMultiplier = OFF_SAND_DECAY.get();
             c.teleportSpeed = TELEPORT_SPEED.get();

@@ -144,7 +144,9 @@ public final class HuntManager {
     }
 
     /** Locks the roster and starts the event (the caller has checked the trigger). */
-    private HuntEvent start(PlayerState trigger, SizeTable.Size forced, List<PlayerState> players, Env env, int depth) {
+    private HuntEvent start(PlayerState trigger, SizeTable.Size forced, List<PlayerState> players, Env env, int depth) { return start(trigger, forced, players, env, depth, false); }
+
+    private HuntEvent start(PlayerState trigger, SizeTable.Size forced, List<PlayerState> players, Env env, int depth, boolean noKill) {
         List<UUID> roster = rosterOf(trigger, players);
         // the size: decided once, after the roster is locked (the stalk depends on it); the mode is the one in force now and the event keeps it
         String mode = SizeTable.mode(cfg.sizeMode);
@@ -170,6 +172,7 @@ public final class HuntManager {
         HuntEvent e = new HuntEvent(nextId++, trigger.id(), trigger.dim(), size, roster, cfg, bridge, (ev, v, w, s) -> strike.onAttack(ev, v, w, s));
         holder[0] = e;
         e.setSizeMode(mode, sizeLine);
+        e.setNoKill(noKill);   // before the start listener and before any tick: the strike can never kill first
         events.put(e.id, e);
         for (UUID u : roster) {
             byPlayer.put(u, e);
@@ -180,7 +183,10 @@ public final class HuntManager {
     }
 
     /** The command: starts an event on a player now, without the threshold. With a size it ignores the depth; without one it uses the real depth. */
-    public TriggerResult forceTrigger(UUID id, SizeTable.Size size, Env env) {
+    public TriggerResult forceTrigger(UUID id, SizeTable.Size size, Env env) { return forceTrigger(id, size, env, false); }
+
+    /** As above; noKill (the test command) is set on the new event before it can strike, so the player is released alive at the end instead of killed. */
+    public TriggerResult forceTrigger(UUID id, SizeTable.Size size, Env env, boolean noKill) {
         PlayerState s = lastStates.get(id);
         if (s == null) return TriggerResult.UNKNOWN;
         if (byPlayer.containsKey(id)) return TriggerResult.IN_EVENT;
@@ -189,7 +195,7 @@ public final class HuntManager {
         int depth = env.depth(id);
         if (size == null && SizeTable.forDepth(depth, cfg) == null) return TriggerResult.SHALLOW;
         List<PlayerState> all = new ArrayList<>(lastStates.values());
-        start(s, size, all, env, depth);
+        start(s, size, all, env, depth, noKill);
         return TriggerResult.STARTED;
     }
 

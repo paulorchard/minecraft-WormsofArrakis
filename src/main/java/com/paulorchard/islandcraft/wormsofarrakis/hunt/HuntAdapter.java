@@ -210,6 +210,12 @@ public final class HuntAdapter implements HuntManager.Env, HuntManager.Listener 
 
     // ---- reading the game ----
 
+    /** Whether a mob effect of this id exists in the registry now (Equipment of Arrakis installed, for its shield effect). */
+    public boolean effectExists(String effectId) {
+        Identifier rl = Identifier.tryParse(effectId);
+        return rl != null && BuiltInRegistries.MOB_EFFECT.get(rl).isPresent();
+    }
+
     private boolean hasEffect(UUID id, String effectId) {
         ServerPlayer p = online.get(id);
         Identifier rl = Identifier.tryParse(effectId);
@@ -225,6 +231,9 @@ public final class HuntAdapter implements HuntManager.Env, HuntManager.Listener 
         String mode = SizeTable.mode(cfg.sizeMode);
         if (lastMode == null) lastMode = mode;
         else if (!lastMode.equals(mode)) { lastMode = mode; WormsOfArrakis.LOGGER.info("[WormsOfArrakis] size: mode changed to {} (new events use it; a running event keeps its own)", mode); }
+        if (mgr.aggro().setShieldFactor(cfg.shieldAggroMultiplier))
+            WormsOfArrakis.LOGGER.info("[WormsOfArrakis] hunt: effect multiplier {} = {} (config ShieldAggroMultiplier; an effect that does not exist, Equipment of Arrakis not installed, is never active); effect multipliers now {}",
+                    AggroEngine.SHIELD_EFFECT, cfg.shieldAggroMultiplier, mgr.aggro().effectMultipliers());
         if (!cfg.sandBlocks.equals(sandKey)) {
             Set<Block> s = new HashSet<>();
             for (String id : cfg.sandBlocks) {
@@ -322,7 +331,7 @@ public final class HuntAdapter implements HuntManager.Env, HuntManager.Listener 
         configLogged = true;
         WormsOfArrakis.LOGGER.info("[WormsOfArrakis] hunt: config file islandcraft_wormsofarrakis-common.toml, keys:");
         for (String line : cfg.describe()) WormsOfArrakis.LOGGER.info("[WormsOfArrakis] hunt config: {}", line);
-        WormsOfArrakis.LOGGER.info("[WormsOfArrakis] hunt: aggro sources {}; effect multipliers {} (default map empty: the Holtzman shield of Equipment of Arrakis registers its effect with factor 10 later)",
+        WormsOfArrakis.LOGGER.info("[WormsOfArrakis] hunt: aggro sources {}; effect multipliers {} (the Holtzman shield effect is registered by Worms itself from the ShieldAggroMultiplier key, by name only)",
                 mgr.aggro().sourceIds(), mgr.aggro().effectMultipliers());
     }
 

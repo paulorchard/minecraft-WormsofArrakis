@@ -10,7 +10,7 @@ import java.util.UUID;
  * Prompt 13 part 1: the small API for other mods: named aggro sources, one-off adds and effect multipliers. The movement rule is the source {@code move}. All calls go to the
  * engine of the running hunt ({@link HuntAdapter}); before the server has started they do nothing and return 0.
  *
- * <p>The Holtzman shield of Equipment of Arrakis will call {@code registerEffectMultiplier(effectId, 10)} later. An effect id that does not exist is simply skipped.
+ * <p>Worms registers the Holtzman shield effect of Equipment of Arrakis itself (config ShieldAggroMultiplier, default 3). An effect id that does not exist is simply skipped.
  */
 public final class WormAggro {
     private WormAggro() {}

@@ -34,6 +34,8 @@ public final class AggroEngine {
     public record BeingAggro(UUID id, String kind, double score, long lastGainTick) {}
 
     public static final String SOURCE_MOVE = "move";
+    /** The mob effect Equipment of Arrakis 0.8.0 puts on a player exactly while the shield is up; known by name only (no dependency). */
+    public static final String SHIELD_EFFECT = "islandcraft_equipmentofarrakis:shield_up";
 
     private final HuntConfig cfg;
     private final Map<UUID, BeingAggro> beings = new HashMap<>();
@@ -62,6 +64,11 @@ public final class AggroEngine {
     // ---- effect multipliers ----
 
     public void registerEffectMultiplier(String effectId, double factor) { effectFactors.put(effectId, factor); }
+    /** Registers (or re-registers) the shield effect with the configured factor; returns true when the registered factor changed. */
+    public boolean setShieldFactor(double factor) {
+        Double old = effectFactors.put(SHIELD_EFFECT, factor);
+        return old == null || old != factor;
+    }
     public boolean unregisterEffectMultiplier(String effectId) { return effectFactors.remove(effectId) != null; }
     public Map<String, Double> effectMultipliers() { return Collections.unmodifiableMap(effectFactors); }
     /** How the game side says whether a being has a mob effect (an id that does not exist is simply never active). */
